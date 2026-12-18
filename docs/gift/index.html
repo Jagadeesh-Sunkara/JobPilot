@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A gift for you 🎁</title>
+<meta name="description" content="Someone made you a graduation gift. Tap to unwrap it.">
+<meta property="og:title" content="A graduation gift for you 🎁">
+<meta property="og:description" content="Tap to unwrap it.">
+<meta property="og:image" content="gift.gif">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
+<style>
+:root {
+  --navy: #121a30; --navy2: #2d4373; --gold: #f5c451; --gold2: #ffdf8a; --coral: #e8505b; --coral-d: #be3442;
+  --cream: #fffaf0; --ink: #1f2a44; --muted: #5a6478; --mint: #6fd3a0;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif; color: #fff;
+  background: radial-gradient(1200px 800px at 50% 0%, #2a3d6b 0%, var(--navy) 60%) fixed, var(--navy); overflow-x: hidden; }
+canvas.fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#stars { z-index: 0; } #confetti { z-index: 50; }
+main { position: relative; z-index: 1; }
+.serif { font-family: Georgia, "Times New Roman", serif; }
+a { color: inherit; }
+
+/* ---------- Scene 1: the gift ---------- */
+#hero { min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; position: relative; }
+.tag { letter-spacing: .28em; text-transform: uppercase; font-size: 13px; color: var(--gold); font-weight: 600; opacity: 0; animation: rise .9s .2s ease-out forwards; }
+#hero h1 { font-family: Georgia, serif; font-weight: 400; font-size: clamp(34px, 6vw, 60px); margin: 10px 0 0; opacity: 0; animation: rise .9s .45s ease-out forwards; }
+#hero h1 em { color: var(--gold); }
+.stage { position: relative; width: 280px; height: 300px; margin: 34px auto 10px; perspective: 900px; }
+.rays { position: absolute; left: 50%; top: 46%; width: 900px; height: 900px; margin: -450px 0 0 -450px; border-radius: 50%; opacity: 0; transform: scale(.3);
+  background: repeating-conic-gradient(from 0deg, rgba(255, 223, 138, .18) 0 7deg, transparent 7deg 22deg);
+  -webkit-mask: radial-gradient(circle, #000 18%, transparent 62%); mask: radial-gradient(circle, #000 18%, transparent 62%);
+  transition: opacity .8s, transform 1.2s cubic-bezier(.2, .9, .2, 1); pointer-events: none; }
+.glow { position: absolute; left: 50%; top: 48%; width: 260px; height: 260px; margin: -130px 0 0 -130px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 214, 120, .85), rgba(255, 214, 120, 0) 65%); opacity: 0; transform: scale(.4); transition: all 1s ease-out; pointer-events: none; }
+.opened .rays { opacity: 1; transform: scale(1); animation: spin 40s linear infinite; }
+.opened .glow { opacity: 1; transform: scale(1.3); }
+@keyframes spin { to { rotate: 360deg; } }
+
+#gift { position: absolute; left: 50%; bottom: 0; width: 200px; height: 200px; margin-left: -100px; border: 0; background: none; padding: 0; cursor: pointer;
+  animation: bob 3s ease-in-out infinite; -webkit-tap-highlight-color: transparent; }
+#gift:focus-visible { outline: 3px dashed var(--gold); outline-offset: 18px; border-radius: 12px; }
+@keyframes bob { 50% { transform: translateY(-10px); } }
+.body { position: absolute; left: 10px; right: 10px; bottom: 0; height: 140px; border-radius: 10px;
+  background: linear-gradient(90deg, rgba(0,0,0,.12), transparent 30%, transparent 70%, rgba(0,0,0,.15)), linear-gradient(var(--coral), #d8424e);
+  box-shadow: 0 30px 50px -20px rgba(0, 0, 0, .6); }
+.body::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 34px; margin-left: -17px; background: linear-gradient(90deg, #e9b23d, var(--gold), #e9b23d); }
+.body::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 16px; background: rgba(0, 0, 0, .14); border-radius: 10px 10px 0 0; }
+.lid { position: absolute; left: 0; right: 0; bottom: 132px; height: 44px; border-radius: 9px; background: linear-gradient(#f0616b, var(--coral));
+  box-shadow: 0 6px 12px rgba(0, 0, 0, .25); transform-origin: 50% 100%; z-index: 2; }
+.lid::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 34px; margin-left: -17px; background: linear-gradient(90deg, #e9b23d, var(--gold), #e9b23d); }
+.bow { position: absolute; left: 50%; top: -44px; width: 0; height: 0; }
+.bow i { position: absolute; top: 0; width: 62px; height: 46px; border: 13px solid var(--gold); border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; }
+.bow i:nth-child(1) { right: 2px; transform: rotate(-18deg); } .bow i:nth-child(2) { left: 2px; transform: rotate(18deg); }
+.bow b { position: absolute; left: -15px; top: 26px; width: 30px; height: 24px; border-radius: 9px; background: var(--gold2); box-shadow: inset 0 -4px 0 #e0a63a; }
+.gift-tag { position: absolute; right: -14px; bottom: 54px; background: var(--cream); color: var(--ink); font-size: 13px; font-weight: 600; padding: 6px 12px 6px 18px;
+  border-radius: 4px 8px 8px 4px; transform: rotate(-8deg); box-shadow: 0 6px 14px rgba(0, 0, 0, .3); z-index: 3; white-space: nowrap; }
+.gift-tag::before { content: ""; position: absolute; left: 6px; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: var(--navy); }
+.shake1 { animation: shake .5s ease-in-out; } .shake2 { animation: shake .5s ease-in-out 2; }
+@keyframes shake { 0%,100% { transform: rotate(0) } 20% { transform: rotate(-9deg) scale(1.04) } 40% { transform: rotate(8deg) } 60% { transform: rotate(-6deg) } 80% { transform: rotate(4deg) } }
+.opened #gift { animation: none; cursor: default; }
+.opened .lid { animation: lidoff 1.1s cubic-bezier(.3, 1.4, .5, 1) forwards; }
+@keyframes lidoff { 0% { transform: none } 30% { transform: translateY(-40px) rotate(-6deg) } 100% { transform: translate(150px, -260px) rotate(40deg); opacity: 0 } }
+.opened .gift-tag { transition: all .6s; opacity: 0; transform: translateY(30px) rotate(-20deg); }
+
+.hint { margin-top: 26px; font-size: 16px; color: #cdd7ee; min-height: 26px; transition: opacity .4s; }
+.hint b { color: var(--gold); }
+.dots { display: inline-flex; gap: 8px; margin-left: 10px; vertical-align: middle; }
+.dots span { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--gold); transition: background .2s; }
+.dots span.on { background: var(--gold); }
+.pulse { animation: pulse 1.6s ease-in-out infinite; } @keyframes pulse { 50% { opacity: .45 } }
+
+/* letter that rises out of the box */
+#letter { position: relative; width: min(560px, 92vw); margin: -40px auto 0; background: var(--cream); color: var(--ink); border-radius: 14px; padding: 34px 34px 28px; text-align: left;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .45); transform: translateY(60px) scale(.8); opacity: 0; transition: all .9s cubic-bezier(.2, 1.2, .3, 1); display: none; }
+#letter.show { transform: none; opacity: 1; }
+#letter .stamp { position: absolute; right: 22px; top: -26px; width: 64px; height: 64px; border-radius: 50%; background: var(--gold); color: var(--ink); display: grid; place-items: center;
+  font-size: 30px; box-shadow: 0 8px 20px rgba(0, 0, 0, .3); animation: wob 3s ease-in-out infinite; }
+@keyframes wob { 50% { transform: rotate(12deg) } }
+#letter h2 { font-family: Georgia, serif; font-weight: 400; font-size: clamp(28px, 5vw, 40px); margin: 0 0 6px; }
+#letter h2 em { color: #b7861b; }
+#type { font-size: 17px; line-height: 1.65; min-height: 8.5em; white-space: pre-line; }
+#type::after { content: "▍"; color: #b7861b; animation: pulse 1s steps(1) infinite; }
+#type.done::after { content: ""; }
+.sign { font-family: Georgia, serif; font-style: italic; font-size: 20px; color: #b7861b; text-align: right; opacity: 0; transition: opacity .8s; }
+.sign.show { opacity: 1; }
+.btn { display: inline-flex; align-items: center; gap: 10px; border: 0; cursor: pointer; text-decoration: none; font: 600 16px/1 inherit; font-family: inherit;
+  padding: 15px 26px; border-radius: 999px; background: var(--gold); color: var(--ink); box-shadow: 0 10px 24px -8px rgba(245, 196, 81, .7);
+  transition: transform .2s, box-shadow .2s; }
+.btn:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 16px 30px -8px rgba(245, 196, 81, .85); }
+.btn.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+.btn.dark { background: var(--ink); color: #fff; box-shadow: none; }
+.row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 18px; }
+.cta-next { display: none; margin: 30px auto 0; }
+
+/* ---------- sections ---------- */
+section.more { display: none; max-width: 1000px; margin: 0 auto; padding: 90px 22px 20px; }
+.more.show { display: block; }
+.kicker { text-align: center; letter-spacing: .28em; text-transform: uppercase; font-size: 13px; color: var(--gold); font-weight: 600; }
+.more h3 { text-align: center; font-family: Georgia, serif; font-weight: 400; font-size: clamp(28px, 4.5vw, 42px); margin: 8px 0 8px; }
+.more .lead { text-align: center; color: #cdd7ee; max-width: 620px; margin: 0 auto 34px; line-height: 1.6; }
+.reveal { opacity: 0; transform: translateY(40px); transition: all .8s cubic-bezier(.2, .9, .2, 1); }
+.reveal.in { opacity: 1; transform: none; }
+
+/* flip cards */
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 18px; }
+.flip { height: 230px; perspective: 1000px; cursor: pointer; border: 0; background: none; padding: 0; font: inherit; color: inherit; text-align: left; }
+.flip .in2 { position: relative; width: 100%; height: 100%; transition: transform .7s cubic-bezier(.3, 1.3, .4, 1); transform-style: preserve-3d; }
+.flip.flipped .in2 { transform: rotateY(180deg); }
+.face { position: absolute; inset: 0; border-radius: 16px; padding: 24px; backface-visibility: hidden; -webkit-backface-visibility: hidden; display: flex; flex-direction: column; }
+.front { background: linear-gradient(160deg, rgba(255,255,255,.12), rgba(255,255,255,.04)); border: 1px solid rgba(255,255,255,.14); }
+.front .ic { font-size: 46px; margin-bottom: auto; transition: transform .3s; }
+.flip:hover .front .ic { transform: scale(1.15) rotate(-8deg); }
+.front strong { font-size: 19px; } .front small { color: #aab7d6; margin-top: 6px; }
+.back { background: var(--cream); color: var(--ink); transform: rotateY(180deg); line-height: 1.55; font-size: 15px; justify-content: center; }
+.back b { color: #b7861b; display: block; margin-bottom: 6px; font-size: 17px; }
+
+/* steps */
+.prog { max-width: 620px; margin: 0 auto 26px; }
+.bar { height: 14px; border-radius: 99px; background: rgba(255,255,255,.12); overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--gold), var(--mint)); border-radius: 99px; transition: width .8s cubic-bezier(.3, 1.3, .4, 1); }
+.prog p { display: flex; justify-content: space-between; color: #cdd7ee; font-size: 14px; margin: 8px 2px 0; }
+.os { display: flex; justify-content: center; gap: 6px; margin: 0 auto 22px; background: rgba(255,255,255,.08); border-radius: 99px; padding: 5px; width: max-content; }
+.os button { border: 0; background: none; color: #cdd7ee; font: 600 14px inherit; font-family: inherit; padding: 9px 18px; border-radius: 99px; cursor: pointer; }
+.os button.on { background: #fff; color: var(--ink); }
+.steps { max-width: 720px; margin: 0 auto; display: grid; gap: 14px; }
+.step { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); border-radius: 16px; overflow: hidden; transition: background .3s, border-color .3s; }
+.step.done { background: rgba(111, 211, 160, .12); border-color: rgba(111, 211, 160, .45); }
+.step summary { list-style: none; display: flex; align-items: center; gap: 16px; padding: 18px 20px; cursor: pointer; }
+.step summary::-webkit-details-marker { display: none; }
+.num { width: 40px; height: 40px; border-radius: 50%; background: var(--gold); color: var(--ink); display: grid; place-items: center; font-weight: 700; flex: none; transition: all .4s; }
+.step.done .num { background: var(--mint); transform: rotate(360deg); }
+.step summary strong { font-size: 18px; } .step summary small { display: block; color: #aab7d6; font-size: 13px; margin-top: 2px; }
+.chev { margin-left: auto; transition: transform .3s; color: var(--gold); font-size: 20px; }
+.step[open] .chev { transform: rotate(90deg); }
+.step .body2 { padding: 0 20px 20px 76px; line-height: 1.6; color: #e4eaf8; }
+.step ol { margin: 4px 0 14px; padding-left: 20px; } .step li { margin: 4px 0; }
+.step .mac, body.mac .step .win { display: none; } body.mac .step .mac { display: block; }
+.key { background: rgba(255,255,255,.14); padding: 1px 7px; border-radius: 6px; font-weight: 600; white-space: nowrap; }
+.warn { background: rgba(245, 196, 81, .14); border-left: 3px solid var(--gold); padding: 10px 14px; border-radius: 8px; margin: 10px 0 14px; font-size: 14.5px; }
+.done-btn { border: 2px solid var(--mint); background: none; color: var(--mint); font: 600 14px inherit; font-family: inherit; padding: 9px 18px; border-radius: 99px; cursor: pointer; transition: all .2s; }
+.done-btn:hover { background: var(--mint); color: var(--ink); }
+.step.done .done-btn { background: var(--mint); color: var(--ink); }
+.step .body2 .btn { padding: 12px 20px; font-size: 15px; margin: 4px 8px 10px 0; }
+#allset { display: none; text-align: center; margin: 30px auto 0; max-width: 620px; background: linear-gradient(135deg, rgba(111,211,160,.25), rgba(245,196,81,.2)); border: 1px solid rgba(111,211,160,.5);
+  border-radius: 18px; padding: 26px; animation: pop .7s cubic-bezier(.3, 1.6, .4, 1); }
+#allset.show { display: block; }
+@keyframes pop { from { transform: scale(.6); opacity: 0 } }
+#allset h4 { font-family: Georgia, serif; font-weight: 400; font-size: 30px; margin: 0 0 6px; }
+
+/* help + footer */
+.help { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+.hcard { background: var(--cream); color: var(--ink); border-radius: 18px; padding: 26px; transition: transform .3s; }
+.hcard:hover { transform: translateY(-6px) rotate(-.6deg); }
+.hcard .ic { font-size: 34px; } .hcard h5 { font-size: 19px; margin: 10px 0 6px; } .hcard p { color: var(--muted); line-height: 1.55; margin: 0 0 16px; }
+footer { text-align: center; padding: 70px 20px 50px; color: #aab7d6; font-size: 15px; }
+footer .heart { display: inline-block; color: var(--coral); animation: beat 1.2s infinite; }
+@keyframes beat { 15% { transform: scale(1.35) } 30% { transform: scale(1) } }
+@keyframes rise { from { opacity: 0; transform: translateY(20px) } to { opacity: 1; transform: none } }
+.again { background: none; border: 0; color: var(--gold); cursor: pointer; font: inherit; text-decoration: underline; margin-top: 8px; }
+
+@media (max-width: 560px) {
+  .step .body2 { padding-left: 20px; }
+  #letter { padding: 30px 22px 22px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+</style>
+</head>
+<body>
+<canvas id="stars" class="fx"></canvas>
+<canvas id="confetti" class="fx"></canvas>
+
+<main>
+<section id="hero">
+  <div class="tag">Congratulations</div>
+  <h1>A gift for <em class="to-name">you</em></h1>
+  <div class="stage" id="stage">
+    <div class="rays"></div>
+    <div class="glow"></div>
+    <button id="gift" aria-label="Unwrap your gift">
+      <span class="lid"><span class="bow"><i></i><i></i><b></b></span></span>
+      <span class="body"></span>
+      <span class="gift-tag">To: <span class="to-name">you</span></span>
+    </button>
+  </div>
+  <div class="hint" id="hint"><span class="pulse">Tap the gift <b>3 times</b> to unwrap it</span><span class="dots" aria-hidden="true"><span></span><span></span><span></span></span></div>
+
+  <div id="letter" role="dialog" aria-live="polite">
+    <div class="stamp">🎓</div>
+    <h2>You did it, <em class="to-name">Graduate</em>!</h2>
+    <div id="type"></div>
+    <div class="sign">— <span class="from-name">Jagadeesh</span></div>
+  </div>
+  <button class="btn cta-next" id="next">See what's inside ↓</button>
+</section>
+
+<section class="more" id="inside">
+  <div class="kicker reveal">What's inside</div>
+  <h3 class="reveal">JobPilot: your own job-search assistant</h3>
+  <p class="lead reveal">It runs on your laptop, uses free AI, and works through your job search with you every day. Tap a card to flip it.</p>
+  <div class="cards">
+    <button class="flip reveal"><div class="in2">
+      <div class="face front"><div class="ic">🔎</div><strong>Finds jobs for you</strong><small>every single day</small></div>
+      <div class="face back"><b>Jobs that fit you</b>It reads your resume, suggests the 30 job titles you fit best, and checks company career sites every day for new matches.</div>
+    </div></button>
+    <button class="flip reveal"><div class="in2">
+      <div class="face front"><div class="ic">✍️</div><strong>Tailors every resume</strong><small>plus a cover letter</small></div>
+      <div class="face back"><b>One resume per job</b>For each job it writes a tailored resume and cover letter. Then it checks them against your real resume, so nothing is made up.</div>
+    </div></button>
+    <button class="flip reveal"><div class="in2">
+      <div class="face front"><div class="ic">⚡</div><strong>Fills applications</strong><small>you just click Submit</small></div>
+      <div class="face back"><b>Less typing</b>It opens each application, fills in every field it can and attaches your documents. You check it and click Submit.</div>
+    </div></button>
+    <button class="flip reveal"><div class="in2">
+      <div class="face front"><div class="ic">🔒</div><strong>Private and free</strong><small>nothing leaves your laptop</small></div>
+      <div class="face back"><b>Yours alone</b>Everything stays on your computer. The AI runs on your own laptop, so there's no subscription and no account to make.</div>
+    </div></button>
+  </div>
+</section>
+
+<section class="more" id="steps">
+  <div class="kicker reveal">Unwrap it</div>
+  <h3 class="reveal">Set it up in 5 steps</h3>
+  <p class="lead reveal">About 20 minutes, one time. Tick each step when it's done. This page remembers your progress.</p>
+  <div class="prog reveal"><div class="bar"><i id="barfill"></i></div><p><span id="progtxt">0 of 5 done</span><span id="progpct">0%</span></p></div>
+  <div class="os reveal" role="tablist" aria-label="Your computer">
+    <button id="os-win" class="on" role="tab">🪟 Windows</button><button id="os-mac" role="tab">🍎 Mac</button>
+  </div>
+  <div class="steps">
+    <details class="step reveal" data-step="1" open>
+      <summary><span class="num">1</span><span><strong>Install Python</strong><small>5 minutes · a free program JobPilot needs</small></span><span class="chev">›</span></summary>
+      <div class="body2">
+        <a class="btn" href="https://www.python.org/downloads/" target="_blank" rel="noopener">Get Python ↗</a>
+        <div class="win"><ol><li>Open the installer you downloaded.</li><li><b>On the first screen, tick “Add python.exe to PATH”</b> at the bottom.</li><li>Click <span class="key">Install Now</span> and wait for “Setup was successful”.</li></ol>
+          <div class="warn">The “Add python.exe to PATH” box matters most. If you miss it, run the installer again and tick it.</div></div>
+        <div class="mac"><ol><li>Open the downloaded <b>.pkg</b> file.</li><li>Click <span class="key">Continue</span> through the screens, then <span class="key">Install</span>, and type your Mac password.</li></ol></div>
+        <button class="done-btn">✓ Done</button>
+      </div>
+    </details>
+    <details class="step reveal" data-step="2">
+      <summary><span class="num">2</span><span><strong>Download JobPilot</strong><small>1 minute · no account needed</small></span><span class="chev">›</span></summary>
+      <div class="body2">
+        <a class="btn" href="https://github.com/Jagadeesh-Sunkara/JobPilot/releases/latest" target="_blank" rel="noopener">⬇ Download JobPilot ↗</a>
+        <ol><li>On the page that opens, scroll down to <b>Assets</b>.</li><li>Click <b>JobPilot-1.0.0.zip</b> (the number may be higher). Don't click “Source code”.</li></ol>
+        <button class="done-btn">✓ Done</button>
+      </div>
+    </details>
+    <details class="step reveal" data-step="3">
+      <summary><span class="num">3</span><span><strong>Unzip it into Documents</strong><small>1 minute</small></span><span class="chev">›</span></summary>
+      <div class="body2">
+        <div class="win"><ol><li>Open your <b>Downloads</b> folder.</li><li>Right-click <b>JobPilot-1.0.0.zip</b> → <span class="key">Extract All…</span></li><li>Pick your <b>Documents</b> folder and click <span class="key">Extract</span>.</li></ol>
+          <div class="warn">Don't open the Start file from inside the zip. Windows then says “Windows cannot find…”. Extract it first.</div></div>
+        <div class="mac"><ol><li>Double-click the zip in <b>Downloads</b>. A JobPilot folder appears.</li><li>Drag that folder into <b>Documents</b>.</li></ol></div>
+        <button class="done-btn">✓ Done</button>
+      </div>
+    </details>
+    <details class="step reveal" data-step="4">
+      <summary><span class="num">4</span><span><strong>Start JobPilot</strong><small>5 minutes the first time · plug in your laptop</small></span><span class="chev">›</span></summary>
+      <div class="body2">
+        <div class="win"><ol><li>Open <b>Documents → JobPilot</b> and double-click <b>Start JobPilot (Windows)</b>.</li>
+          <li>If a blue box says “Windows protected your PC”, click <span class="key">More info</span> → <span class="key">Run anyway</span>.</li>
+          <li>If Windows asks about the <b>Ollama</b> installer (the free AI), click <span class="key">Yes</span>.</li></ol></div>
+        <div class="mac"><ol><li>Open <b>Documents → JobPilot</b>, <b>right-click</b> <b>Start JobPilot (Mac)</b> → <span class="key">Open</span> → <span class="key">Open</span>.</li>
+          <li>Still blocked? <b>System Settings → Privacy &amp; Security</b> → <span class="key">Open Anyway</span>.</li><li>Allow Ollama (the free AI) if asked.</li></ol></div>
+        <p>A black window installs everything (2–5 minutes, about 3 GB), then JobPilot opens in your browser. <b>Keep the black window open</b> while you use it.</p>
+        <button class="done-btn">✓ Done</button>
+      </div>
+    </details>
+    <details class="step reveal" data-step="5">
+      <summary><span class="num">5</span><span><strong>Make it yours</strong><small>10 minutes · the 6-step setup</small></span><span class="chev">›</span></summary>
+      <div class="body2">
+        <ol><li><b>Upload your resume</b> (PDF or Word).</li><li><b>About you</b>: work status, salary, locations. Answer honestly, because these fill in forms.</li>
+          <li><b>AI helper</b>: keep <b>free local AI</b>. It downloads in the background.</li><li><b>Master resume</b>: fix anything it got wrong.</li>
+          <li><b>Target roles</b>: tick the 5–10 you want most.</li><li><b>Gmail and Autopilot</b>: optional, you can do them later.</li></ol>
+        <div class="warn">For your first week, keep <b>Auto-submit off</b> and read each application before you click Submit.</div>
+        <button class="done-btn">✓ Done</button>
+      </div>
+    </details>
+  </div>
+  <div id="allset"><h4>You're all set! 🎉</h4><p>JobPilot is ready. Open the Dashboard, click <b>Find jobs</b>, and let's land that first offer.</p>
+    <button class="again" id="reset">Start the checklist over</button></div>
+</section>
+
+<section class="more" id="help">
+  <div class="kicker reveal">Here for you</div>
+  <h3 class="reveal">Stuck? I've got you.</h3>
+  <p class="lead reveal">You never have to figure this out alone.</p>
+  <div class="help">
+    <div class="hcard reveal"><div class="ic">📘</div><h5>Setup guide</h5><p>Every step in detail, plus fixes for common problems. Print it or keep it open.</p>
+      <a class="btn dark" href="JobPilot-Setup-Guide.pdf" target="_blank" rel="noopener">Open the guide</a></div>
+    <div class="hcard reveal"><div class="ic">🤝</div><h5>Set it up together</h5><p>I'd love to do the first setup with you. It takes about 20 minutes. Reply to my email with a time that works.</p>
+      <a class="btn ghost" href="#" id="replyhint">Reply to my email</a></div>
+    <div class="hcard reveal"><div class="ic">🛟</div><h5>Something went wrong?</h5><p>In JobPilot, go to Settings → Help &amp; updates → <b>Download problem report</b> and email it to me. It has no resume, emails or passwords.</p></div>
+  </div>
+</section>
+
+<footer class="more" id="foot">
+  <p>Made with <span class="heart">❤</span> for <span class="to-name">you</span> by <span class="from-name">Jagadeesh</span></p>
+  <p style="font-size:13px;opacity:.7">Go get that job. I'm proud of you.</p>
+  <button class="again" id="replay">🎁 Unwrap it again</button>
+</footer>
+</main>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---- personalise from the link: #to=Name&from=Name (stays in the browser, never sent to a server)
+  const params = new URLSearchParams(location.hash.slice(1));
+  const clean = v => (v || '').replace(/[<>]/g, '').trim().slice(0, 40);
+  const to = clean(params.get('to')), from = clean(params.get('from'));
+  if (to) { $$('.to-name').forEach(e => e.textContent = to); document.title = `A gift for ${to} 🎁`; }
+  if (from) $$('.from-name').forEach(e => e.textContent = from);
+  if (!to) $('#letter h2 .to-name').textContent = 'Graduate';
+
+  const message = `I'm so proud of you. Walking across that stage took years of hard work, and you earned every bit of it.
+
+So I built you something for the next chapter: an assistant that helps you find the right jobs, tailors your resume for each one, and fills in the applications with you.
+
+It runs on your laptop, it's free, and it's all yours.`;
+
+  // ---- starfield
+  const sc = $('#stars'), sx = sc.getContext('2d'); let stars = [];
+  function sizeStars() {
+    sc.width = innerWidth * devicePixelRatio; sc.height = innerHeight * devicePixelRatio;
+    stars = Array.from({ length: Math.round(innerWidth * innerHeight / 6000) }, () => ({
+      x: Math.random() * sc.width, y: Math.random() * sc.height, r: (Math.random() * 1.4 + .3) * devicePixelRatio, p: Math.random() * 6.3, s: Math.random() * .02 + .005 }));
+  }
+  function drawStars(t) {
+    sx.clearRect(0, 0, sc.width, sc.height);
+    for (const s of stars) { sx.globalAlpha = .25 + .75 * (0.5 + 0.5 * Math.sin(s.p + t * s.s * .06)); sx.beginPath(); sx.arc(s.x, s.y, s.r, 0, 7); sx.fillStyle = '#fff'; sx.fill(); }
+    if (!reduce) requestAnimationFrame(drawStars);
+  }
+  sizeStars(); requestAnimationFrame(drawStars); addEventListener('resize', sizeStars);
+
+  // ---- confetti
+  const cc = $('#confetti'), cx = cc.getContext('2d'); let bits = [], running = false;
+  const COLORS = ['#f5c451', '#e8505b', '#6ec8ff', '#6fd3a0', '#ffffff', '#be96ff'];
+  function sizeConf() { cc.width = innerWidth * devicePixelRatio; cc.height = innerHeight * devicePixelRatio; }
+  sizeConf(); addEventListener('resize', sizeConf);
+  function burst(x, y, n = 160, spread = 1) {
+    if (reduce) return;
+    const d = devicePixelRatio;
+    for (let i = 0; i < n; i++) {
+      const a = -Math.PI / 2 + (Math.random() - .5) * 2.2 * spread, v = (Math.random() * 13 + 7) * d;
+      bits.push({ x: x * d, y: y * d, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: Math.random() * 6.3, vr: (Math.random() - .5) * .4,
+        w: (Math.random() * 7 + 5) * d, h: (Math.random() * 4 + 3) * d, c: COLORS[i % COLORS.length], life: 0, shape: Math.random() < .25 ? 'c' : 'r' });
+    }
+    if (!running) { running = true; requestAnimationFrame(tick); }
+  }
+  function rain(n = 120) { for (let i = 0; i < n; i++) setTimeout(() => burst(Math.random() * innerWidth, -10, 1, .2), i * 25); }
+  function tick() {
+    cx.clearRect(0, 0, cc.width, cc.height);
+    const d = devicePixelRatio;
+    bits = bits.filter(b => b.y < cc.height + 40 && b.life < 600);
+    for (const b of bits) {
+      b.vy += .35 * d; b.vx *= .985; b.vy *= .985; b.x += b.vx + Math.sin(b.life / 9) * .8 * d; b.y += b.vy; b.r += b.vr; b.life++;
+      cx.save(); cx.translate(b.x, b.y); cx.rotate(b.r); cx.fillStyle = b.c;
+      if (b.shape === 'c') { cx.beginPath(); cx.arc(0, 0, b.h * .7, 0, 7); cx.fill(); } else { cx.fillRect(-b.w / 2, -b.h / 2 * Math.abs(Math.cos(b.life / 6)), b.w, b.h * Math.abs(Math.cos(b.life / 6)) + 1); }
+      cx.restore();
+    }
+    if (bits.length) requestAnimationFrame(tick); else { running = false; cx.clearRect(0, 0, cc.width, cc.height); }
+  }
+
+  // ---- little sounds (WebAudio, very quiet, only after a tap)
+  let ac;
+  function chime(notes, dur = .14, type = 'triangle', vol = .06) {
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      notes.forEach((f, i) => {
+        const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * dur * .8;
+        o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + dur * 2.5);
+        o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur * 3);
+      });
+    } catch (e) {}
+  }
+
+  // ---- unwrap: 3 taps
+  const gift = $('#gift'), stage = $('#stage'), dots = $$('.dots span'); let taps = 0, opened = false;
+  gift.addEventListener('click', () => {
+    if (opened) return;
+    taps++; dots.forEach((d, i) => d.classList.toggle('on', i < taps));
+    gift.classList.remove('shake1', 'shake2'); void gift.offsetWidth;
+    if (taps < 3) {
+      gift.classList.add(taps === 1 ? 'shake1' : 'shake2'); chime([392 + taps * 60], .1, 'sine', .05);
+      if (navigator.vibrate) navigator.vibrate(40 * taps);
+      $('#hint').firstElementChild.innerHTML = taps === 1 ? 'Ooh, something\'s inside… <b>keep going</b>' : 'Almost! <b>One more tap</b>';
+      return;
+    }
+    open();
+  });
+  function open() {
+    opened = true; stage.classList.add('opened'); $('#hint').style.opacity = 0;
+    chime([523, 659, 784, 1047], .12);
+    const r = gift.getBoundingClientRect();
+    setTimeout(() => burst(r.left + r.width / 2, r.top + 40, 220), 250);
+    setTimeout(() => rain(90), 700);
+    setTimeout(() => {
+      $('#hint').style.display = 'none';
+      const L = $('#letter'); L.style.display = 'block'; requestAnimationFrame(() => L.classList.add('show'));
+      typeOut();
+    }, 900);
+  }
+  function typeOut() {
+    const el = $('#type'); let i = 0;
+    const done = () => { el.textContent = message; el.classList.add('done'); $('.sign').classList.add('show');
+      ['#inside', '#steps', '#help', '#foot'].forEach(s => $(s).classList.add('show')); watch();
+      const n = $('#next'); n.style.display = 'inline-flex'; n.animate([{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { duration: 600, fill: 'both' }); };
+    if (reduce) return done();
+    (function step() { el.textContent = message.slice(0, i); i += message[i] === '\n' ? 1 : 2; if (i <= message.length + 1) setTimeout(step, message[i - 1] === '.' ? 170 : 22); else done(); })();
+  }
+  $('#next').addEventListener('click', () => $('#inside').scrollIntoView({ behavior: 'smooth' }));
+  $('#replay').addEventListener('click', () => {
+    scrollTo({ top: 0, behavior: 'smooth' });
+    setTimeout(() => { opened = false; taps = 0; dots.forEach(d => d.classList.remove('on')); stage.classList.remove('opened');
+      const L = $('#letter'); L.classList.remove('show'); L.style.display = 'none'; $('#type').textContent = ''; $('#type').classList.remove('done'); $('.sign').classList.remove('show');
+      $('#next').style.display = 'none'; const h = $('#hint'); h.style.display = ''; h.style.opacity = 1; h.firstElementChild.innerHTML = 'Tap the gift <b>3 times</b> to unwrap it'; }, 600);
+  });
+
+  // ---- scroll reveal
+  let io;
+  function watch() {
+    if (io) return;
+    io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .15 });
+    $$('.reveal').forEach((el, i) => { el.style.transitionDelay = (i % 4) * 90 + 'ms'; io.observe(el); });
+  }
+
+  // ---- flip cards
+  $$('.flip').forEach(f => f.addEventListener('click', () => { f.classList.toggle('flipped'); chime([660], .08, 'sine', .03); }));
+
+  // ---- OS switch (auto-detect)
+  const setOS = mac => { document.body.classList.toggle('mac', mac); $('#os-mac').classList.toggle('on', mac); $('#os-win').classList.toggle('on', !mac); };
+  setOS(/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent));
+  $('#os-win').onclick = () => setOS(false); $('#os-mac').onclick = () => setOS(true);
+
+  // ---- steps checklist with progress (saved in this browser only)
+  const KEY = 'jobpilot-gift-steps', steps = $$('.step');
+  let done = new Set(JSON.parse(localStorage.getItem(KEY) || '[]'));
+  function render(celebrate) {
+    steps.forEach(s => { const d = done.has(s.dataset.step); s.classList.toggle('done', d); s.querySelector('.done-btn').textContent = d ? '✓ Done!' : '✓ Done'; s.querySelector('.num').textContent = d ? '✓' : s.dataset.step; });
+    const pct = Math.round(done.size / steps.length * 100);
+    $('#barfill').style.width = pct + '%'; $('#progtxt').textContent = `${done.size} of ${steps.length} done`; $('#progpct').textContent = pct + '%';
+    const all = done.size === steps.length; $('#allset').classList.toggle('show', all);
+    if (all && celebrate) { rain(160); chime([523, 659, 784, 1047, 1319], .13); }
+  }
+  steps.forEach((s, i) => s.querySelector('.done-btn').addEventListener('click', e => {
+    const b = e.currentTarget, k = s.dataset.step, was = done.has(k);
+    was ? done.delete(k) : done.add(k); localStorage.setItem(KEY, JSON.stringify([...done]));
+    if (!was) { const r = b.getBoundingClientRect(); burst(r.left + r.width / 2, r.top, 40, .6); chime([587, 880], .1);
+      setTimeout(() => { s.open = false; const nx = steps[i + 1]; if (nx && !done.has(nx.dataset.step)) { nx.open = true; nx.scrollIntoView({ behavior: 'smooth', block: 'center' }); } }, 550); }
+    render(!was);
+  }));
+  $('#reset').onclick = () => { done.clear(); localStorage.removeItem(KEY); steps.forEach((s, i) => s.open = i === 0); render(false); };
+  render(false);
+
+  $('#replyhint').addEventListener('click', e => { e.preventDefault(); const b = e.currentTarget; b.textContent = 'Just hit Reply on my email 💌'; });
+})();
+</script>
+</body>
+</html>

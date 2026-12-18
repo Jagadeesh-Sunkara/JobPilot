@@ -9,7 +9,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SKIP_DIRS = {".venv", "data", "__pycache__", "dist", "tools", ".git", ".claude", "browser_profile"}
+SKIP_DIRS = {".venv", "data", "docs", "__pycache__", "dist", "tools", ".git", ".claude", "browser_profile"}
 SKIP_FILES = {".DS_Store", "Thumbs.db"}
 
 
