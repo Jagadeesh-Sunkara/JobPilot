@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Save to JobPilot</title>
+<link rel="stylesheet" href="/static/styles.css">
+<style>body{padding:18px;background:#fff}</style></head>
+<body>
+<h2>🚀 Save to JobPilot</h2>
+<div id="wait" class="muted"><span class="spin"></span> Waiting for the job page… (click the bookmark on a job page)</div>
+<div id="form" style="display:none">
+  <label class="f">Job title<input id="t"></label>
+  <label class="f">Company<input id="c"></label>
+  <label class="f">Location<input id="l"></label>
+  <label class="f">Description <span class="muted small" id="n"></span><textarea id="d" rows="9"></textarea></label>
+  <div class="row" style="justify-content:flex-end">
+    <button class="btn" id="save">Save</button>
+    <button class="btn primary" id="tailor">Save & tailor resume</button>
+  </div>
+  <div id="msg" style="margin-top:12px"></div>
+</div>
+<script>
+let data = null;
+window.addEventListener('message', e => {
+  if (!e.data || e.data.type !== 'jobpilot' || data) return;
+  data = e.data;
+  try { e.source.postMessage('jobpilot-got', '*'); } catch (_) {}
+  let title = data.jt || '', company = data.jc || '';
+  const m = (data.title || '').replace(/\s*[|\-–]\s*(LinkedIn|Indeed\.com|Indeed|Glassdoor)\s*$/i, '').match(/^(.+?)\s+(?:at|[-–|])\s+(.+?)(?:\s+[-–|]\s+(.+))?$/);
+  if (!title && m) title = m[1]; if (!company && m) company = m[2];
+  document.getElementById('t').value = title.split('\n')[0];
+  document.getElementById('c').value = company.split('\n')[0];
+  document.getElementById('l').value = m && m[3] ? m[3] : '';
+  document.getElementById('d').value = data.text || '';
+  document.getElementById('n').textContent = `(${(data.text || '').length.toLocaleString()} characters captured)`;
+  document.getElementById('wait').style.display = 'none';
+  document.getElementById('form').style.display = '';
+});
+async function send(queue) {
+  const body = { url: data.url, title: document.getElementById('t').value, company: document.getElementById('c').value,
+    location: document.getElementById('l').value, text: document.getElementById('d').value, ld: data.ld, queue };
+  const msg = document.getElementById('msg');
+  msg.innerHTML = '<span class="spin"></span> Saving…';
+  try {
+    const r = await fetch('/api/capture', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    if (!r.ok) throw new Error((await r.json()).detail || r.statusText);
+    msg.innerHTML = `<div class="callout">✅ Saved${queue ? ' — tailoring your resume now. Find it in Applications.' : '.'} You can close this window.</div>`;
+    setTimeout(() => window.close(), 2500);
+  } catch (e) { msg.innerHTML = `<div class="callout warn">${e.message}</div>`; }
+}
+document.getElementById('save').onclick = () => send(false);
+document.getElementById('tailor').onclick = () => send(true);
+</script>
+</body></html>
