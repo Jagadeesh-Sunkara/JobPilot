@@ -1,0 +1,8 @@
+.venv/
+data/
+__pycache__/
+*.pyc
+dist/
+browser_profile/
+.claude/
+*.log
